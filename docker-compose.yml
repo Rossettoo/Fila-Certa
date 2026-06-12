@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: filacerta-db
+    environment:
+      POSTGRES_DB: filacertadb
+      POSTGRES_USER: filacerta
+      POSTGRES_PASSWORD: filacerta123
+    ports:
+      - "5434:5432"
+    volumes:
+      - filacerta-postgres-data:/var/lib/postgresql/data
+
+volumes:
+  filacerta-postgres-data:

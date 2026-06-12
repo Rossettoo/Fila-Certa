@@ -1,0 +1,291 @@
+<section class="admin-page dashboard-page">
+  <header class="simple-admin-header">
+    <a class="brand-mark" routerLink="/creches" aria-label="FilaCerta Admin">
+      <span class="brand-icon">FC</span>
+      <span>FilaCerta Admin</span>
+    </a>
+    <div class="user-menu">
+      <a routerLink="/creches">Sair</a>
+    </div>
+  </header>
+
+  <main class="dashboard-content">
+    <div class="filters-row">
+      <label>
+        <span>Unidade:</span>
+        <select [disabled]="carregandoCreches() || creches().length === 0" [value]="crecheId()" (change)="alterarCreche($event)">
+          @if (carregandoCreches()) {
+            <option>Carregando creches...</option>
+          } @else if (creches().length === 0) {
+            <option>Nenhuma creche cadastrada</option>
+          } @else {
+            @for (creche of creches(); track creche.id) {
+              <option [value]="creche.id">{{ creche.nome }}</option>
+            }
+          }
+        </select>
+      </label>
+      <label>
+        <span>Turma:</span>
+        <select [disabled]="turmasDisponiveis().length === 0" [value]="turmaId()" (change)="alterarTurma($event)">
+          @if (turmasDisponiveis().length === 0) {
+            <option>Nenhuma turma cadastrada</option>
+          } @else {
+            @for (turma of turmasDisponiveis(); track turma.id) {
+              <option [value]="turma.id">{{ turma.faixaEtaria }}</option>
+            }
+          }
+        </select>
+      </label>
+      <div class="queue-count">
+        <span>Users</span>
+        <strong>{{ totalInscricoes() }}</strong>
+        <small>inscricoes</small>
+      </div>
+    </div>
+
+    <div class="management-actions">
+      <button class="secondary-action" type="button" (click)="mostrarFormularioCreche.set(!mostrarFormularioCreche())">
+        {{ mostrarFormularioCreche() ? 'Fechar Creche' : 'Criar Nova Creche' }}
+      </button>
+      <button class="secondary-action" type="button" (click)="mostrarFormularioTurma.set(!mostrarFormularioTurma())" [disabled]="!crecheId()">
+        {{ mostrarFormularioTurma() ? 'Fechar Turma' : 'Criar Turma' }}
+      </button>
+      <button class="primary-action" type="button" (click)="mostrarFormularioInscricao.set(!mostrarFormularioInscricao())" [disabled]="!turmaId()">
+        {{ mostrarFormularioInscricao() ? 'Fechar Cadastro' : 'Cadastrar Crianca na Fila' }}
+      </button>
+    </div>
+
+    @if (vagaAlocada()) {
+      <div class="allocation-toast">
+        <span>{{ vagaAlocada()?.mensagem }}</span>
+        @if (vagaAlocada()?.convocado?.nomeCrianca) {
+          <strong>{{ vagaAlocada()?.convocado?.nomeCrianca }}</strong>
+        }
+      </div>
+    }
+
+    @if (sucesso()) {
+      <p class="state-message success">{{ sucesso() }}</p>
+    }
+
+    @if (mostrarFormularioCreche()) {
+      <form class="operation-form" (ngSubmit)="criarCreche()">
+        <header>
+          <div>
+            <span>Unidade</span>
+            <strong>Nova creche</strong>
+          </div>
+          <button class="confirm-button" type="submit" [disabled]="salvandoCreche()">
+            {{ salvandoCreche() ? 'Salvando...' : 'Salvar Creche' }}
+          </button>
+        </header>
+        <div class="form-grid two">
+          <label>
+            <span>Nome da creche</span>
+            <input name="crecheNome" [(ngModel)]="novaCreche.nome" required />
+          </label>
+          <label>
+            <span>Endereco</span>
+            <input name="crecheEndereco" [(ngModel)]="novaCreche.endereco" required />
+          </label>
+        </div>
+      </form>
+    }
+
+    @if (mostrarFormularioTurma()) {
+      <form class="operation-form" (ngSubmit)="criarTurma()">
+        <header>
+          <div>
+            <span>Turma</span>
+            <strong>Nova turma em {{ crecheSelecionada()?.nome ?? 'creche selecionada' }}</strong>
+          </div>
+          <button class="confirm-button" type="submit" [disabled]="salvandoTurma()">
+            {{ salvandoTurma() ? 'Salvando...' : 'Salvar Turma' }}
+          </button>
+        </header>
+        <div class="form-grid three">
+          <label>
+            <span>Faixa etaria</span>
+            <input name="turmaFaixa" [(ngModel)]="novaTurma.faixaEtaria" placeholder="Ex: 3 a 4 anos" required />
+          </label>
+          <label>
+            <span>Capacidade</span>
+            <input name="turmaCapacidade" type="number" min="1" [(ngModel)]="novaTurma.capacidade" required />
+          </label>
+          <label>
+            <span>Vagas disponiveis</span>
+            <input name="turmaVagas" type="number" min="0" [(ngModel)]="novaTurma.vagasDisponiveis" required />
+          </label>
+        </div>
+      </form>
+    }
+
+    @if (mostrarFormularioInscricao()) {
+      <form class="operation-form" (ngSubmit)="criarInscricao()">
+        <header>
+          <div>
+            <span>Processo</span>
+            <strong>Cadastrar crianca na turma {{ turmaSelecionada()?.faixaEtaria ?? turmaId() }}</strong>
+          </div>
+          <button class="confirm-button" type="submit" [disabled]="salvandoInscricao()">
+            {{ salvandoInscricao() ? 'Salvando...' : 'Salvar na Fila' }}
+          </button>
+        </header>
+        <div class="form-section-title">Crianca</div>
+        <div class="form-grid three">
+          <label>
+            <span>Nome da crianca</span>
+            <input name="criancaNome" [(ngModel)]="novaInscricao.criancaNome" required />
+          </label>
+          <label>
+            <span>CPF da crianca</span>
+            <input name="criancaCpf" [(ngModel)]="novaInscricao.criancaCpf" required />
+          </label>
+          <label>
+            <span>Data de nascimento</span>
+            <input name="criancaNascimento" type="date" [(ngModel)]="novaInscricao.dataNascimento" required />
+          </label>
+        </div>
+        <div class="form-section-title">Responsavel</div>
+        <div class="form-grid four">
+          <label>
+            <span>Nome</span>
+            <input name="responsavelNome" [(ngModel)]="novaInscricao.responsavelNome" required />
+          </label>
+          <label>
+            <span>CPF</span>
+            <input name="responsavelCpf" [(ngModel)]="novaInscricao.responsavelCpf" required />
+          </label>
+          <label>
+            <span>Telefone</span>
+            <input name="responsavelTelefone" [(ngModel)]="novaInscricao.responsavelTelefone" required />
+          </label>
+          <label>
+            <span>Email</span>
+            <input name="responsavelEmail" type="email" [(ngModel)]="novaInscricao.responsavelEmail" required />
+          </label>
+        </div>
+        <div class="form-section-title">Criterios de prioridade</div>
+        <div class="criteria-checks">
+          @for (criterio of novaInscricao.criterios; track criterio.tipo) {
+            <label>
+              <input type="checkbox" [name]="'criterio-' + criterio.tipo" [(ngModel)]="criterio.comprovado" />
+              <span>{{ criterio.label }}</span>
+            </label>
+          }
+        </div>
+      </form>
+    }
+
+    @if (carregando()) {
+      <p class="state-message dark">Carregando fila...</p>
+    } @else if (erro()) {
+      <p class="state-message error">{{ erro() }}</p>
+    } @else {
+      <div class="queue-table-shell">
+        <table>
+          <thead>
+            <tr>
+              <th>Pos</th>
+              <th>Nome da Crianca</th>
+              <th>CPF</th>
+              <th>Responsavel</th>
+              <th>Pontos</th>
+              <th>Data Cadastro</th>
+              <th>Acao</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of filaOrdenada(); track item.inscricaoId) {
+              <tr [class.highlight]="item.posicao === 1">
+                <td>{{ item.posicao }}&ordm;</td>
+                <td>
+                  <strong>{{ item.nomeCrianca }}</strong>
+                </td>
+                <td>{{ item.cpfCrianca }}</td>
+                <td>{{ item.nomeResponsavel }}</td>
+                <td><strong>{{ item.pontuacao }}</strong></td>
+                <td>{{ item.dataCadastro | date: 'dd/MM/yyyy' }}</td>
+                <td>
+                  <button class="allocate-button" type="button" (click)="selecionarCandidato(item)">Alocar</button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7">Nenhum candidato na fila.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    <div class="dashboard-actions">
+      <button class="primary-action" type="button" (click)="abrirVaga()" [disabled]="abrindoVaga() || carregando()">
+        <span>+</span>
+        {{ abrindoVaga() ? 'Abrindo...' : 'Abrir Nova Vaga' }}
+      </button>
+      <button class="secondary-action" type="button" (click)="exportarLista()" [disabled]="filaOrdenada().length === 0">
+        <span>Download</span>
+        Exportar Lista
+      </button>
+    </div>
+
+    <section class="metrics-panel" aria-label="Resumo da fila">
+      <article>
+        <span class="metric-icon">V</span>
+        <strong>{{ vagasDisponiveis() ?? 0 }}</strong>
+        <small>Vagas Disponiveis</small>
+      </article>
+      <article>
+        <span class="metric-icon">E</span>
+        <strong>{{ totalInscricoes() }}</strong>
+        <small>Em Espera</small>
+      </article>
+    </section>
+  </main>
+
+  <footer class="admin-footer">FilaCerta Gestao Administrativa</footer>
+
+  @if (candidatoSelecionado(); as candidato) {
+    <div class="modal-backdrop">
+      <section class="allocation-modal" role="dialog" aria-modal="true" aria-labelledby="allocation-title">
+        <header>
+          <h2 id="allocation-title">Confirmar Alocacao de Vaga</h2>
+          <button class="icon-button" type="button" (click)="fecharModal()" aria-label="Fechar">&times;</button>
+        </header>
+        <div class="candidate-card">
+          <div>
+            <small>Candidato(a)</small>
+            <strong>{{ candidato.nomeCrianca }}</strong>
+            <span>CPF: {{ candidato.cpfCrianca }}</span>
+          </div>
+          <div class="score-box">
+            <small>Pontuacao</small>
+            <strong>* {{ candidato.pontuacao }}/7 pontos</strong>
+          </div>
+          <div class="criteria-list">
+            <span>Inscricao</span>
+            <div>
+              <em>ID {{ candidato.inscricaoId ?? '-' }}</em>
+            </div>
+          </div>
+          <div class="candidate-meta">
+            <span>Responsavel: {{ candidato.nomeResponsavel }}</span>
+            <span>Inscrito em: {{ candidato.dataCadastro | date: 'dd/MM/yyyy' }}</span>
+          </div>
+        </div>
+        <p class="info-banner">
+          Ao confirmar, o responsavel sera notificado conforme a regra configurada no backend.
+        </p>
+        <footer>
+          <button class="cancel-button" type="button" (click)="fecharModal()" [disabled]="abrindoVaga()">Cancelar</button>
+          <button class="confirm-button" type="button" (click)="alocarCandidato()" [disabled]="abrindoVaga()">
+            {{ abrindoVaga() ? 'Confirmando...' : 'Confirmar Alocacao' }}
+          </button>
+        </footer>
+      </section>
+    </div>
+  }
+</section>

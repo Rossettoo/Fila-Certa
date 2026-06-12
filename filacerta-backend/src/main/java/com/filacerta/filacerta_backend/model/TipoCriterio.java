@@ -1,0 +1,11 @@
+package com.filacerta.filacerta_backend.model;
+
+public enum TipoCriterio {
+    BOLSA_FAMILIA,
+    FAMILIA_MONOPARENTAL,
+    CRIANCA_COM_DEFICIENCIA,
+    MAE_MEDIDA_PROTETIVA,
+    CRIANCA_MEDIDA_PROTECAO,
+    FILHO_ADOLESCENTE_MSE,
+    FILHO_MAE_SOB_CUSTODIA
+}

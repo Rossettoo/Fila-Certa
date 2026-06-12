@@ -1,0 +1,67 @@
+<section class="admin-page">
+  <header class="simple-admin-header">
+    <a class="brand-mark" routerLink="/creches" aria-label="FilaCerta Admin">
+      <span class="brand-icon">FC</span>
+      <span>FilaCerta Admin</span>
+    </a>
+    <nav class="admin-inline-nav" aria-label="Navegacao principal">
+      <a routerLink="/creches">Dashboard</a>
+      <a routerLink="/documentos">Documentos</a>
+    </nav>
+  </header>
+
+  <main class="dashboard-content">
+    <div class="admin-list-heading">
+      <div>
+        <p class="admin-eyebrow">Creches municipais</p>
+        <h1>Lista de Creches</h1>
+      </div>
+      <strong>{{ creches().length }} unidades</strong>
+    </div>
+
+    @if (carregando()) {
+      <p class="state-message dark">Carregando creches...</p>
+    } @else if (erro()) {
+      <p class="state-message error">{{ erro() }}</p>
+    } @else {
+      <div class="queue-table-shell">
+        <table>
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>Endereco</th>
+              <th>Turmas</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (creche of creches(); track creche.id) {
+              <tr>
+                <td>{{ creche.nome }}</td>
+                <td>{{ creche.endereco }}</td>
+                <td>
+                  <div class="turma-links">
+                    @for (turma of creche.turmas ?? []; track turma.id) {
+                      <a class="turma-link" [routerLink]="['/turmas', turma.id, 'fila']">
+                        {{ turma.faixaEtaria }}
+                      </a>
+                    } @empty {
+                      <span class="muted-value">Nenhuma turma cadastrada</span>
+                    }
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="3">Nenhuma creche encontrada.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    <div class="dashboard-actions">
+      <a class="secondary-link-action" routerLink="/documentos">Validar documentos</a>
+    </div>
+  </main>
+</section>

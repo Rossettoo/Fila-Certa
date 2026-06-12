@@ -1,0 +1,84 @@
+<section class="admin-page documents-page">
+  <header class="admin-nav">
+    <nav aria-label="Navegacao principal">
+      <a routerLink="/creches" routerLinkActive="active">Dashboard</a>
+      <a routerLink="/documentos" routerLinkActive="active">Documentos</a>
+    </nav>
+    <a class="brand-mark centered" routerLink="/creches" aria-label="FilaCerta Admin">
+      <span class="brand-icon">FC</span>
+      <span>FilaCerta Admin</span>
+    </a>
+    <div class="nav-tools">
+      <button class="icon-button" type="button" aria-label="Buscar">Search</button>
+      <button class="icon-button notification" type="button" aria-label="Notificacoes">Bell</button>
+    </div>
+  </header>
+
+  <main class="documents-content">
+    <div class="documents-heading">
+      <div>
+        <h1>Validacao de Documentos</h1>
+        <strong>{{ totalPendentes() }} pendentes</strong>
+      </div>
+      <aside class="daily-progress">
+        <span>Progresso Diario</span>
+        <strong>{{ documentos().length }} documentos</strong>
+        <div><i [style.width.%]="0"></i></div>
+      </aside>
+    </div>
+
+    <section class="documents-filters">
+      <label class="search-field">
+        <span>Search</span>
+        <input type="search" placeholder="Buscar por nome da crianca ou tipo de documento..." [value]="busca()" (input)="atualizarBusca($event)" />
+      </label>
+      <label class="status-filter">
+        <span>Status:</span>
+        <select disabled>
+          <option>Aguardando Analise</option>
+        </select>
+      </label>
+    </section>
+
+    <div class="documents-meta">
+      <span>Exibindo {{ documentosFiltrados().length }} documentos pendentes</span>
+      <span>Ordenar por: <strong>Mais recentes</strong></span>
+    </div>
+
+    @if (carregando()) {
+      <p class="state-message dark">Carregando documentos...</p>
+    } @else if (erro()) {
+      <p class="state-message error">{{ erro() }}</p>
+    }
+
+    <div class="document-list" [class.is-hidden]="carregando()">
+      @for (documento of documentosFiltrados(); track documento.id) {
+        <article class="document-item">
+          <div class="document-thumb paper">
+            <span>{{ documento.id }}</span>
+          </div>
+          <div class="document-info">
+            <h2>{{ formatarTipo(documento.tipo) }} - <a [routerLink]="['/inscricoes', documento.inscricaoId]">{{ documento.nomeResponsavel }}</a></h2>
+            <p>Crianca: {{ documento.nomeCrianca }} <span>ID: {{ documento.id }}</span></p>
+            <p>Enviado em: {{ documento.enviadoEm | date: 'dd/MM/yyyy HH:mm' }}</p>
+            <small>Aguardando Analise</small>
+          </div>
+          <div class="document-actions">
+            <a class="approve-button document-link" [href]="documento.docUrl" target="_blank" rel="noopener">Abrir</a>
+            <button class="approve-button" type="button" (click)="aprovar(documento)" [disabled]="processandoId() === documento.id">Aprovar</button>
+            <button class="reject-button" type="button" (click)="reprovar(documento)" [disabled]="processandoId() === documento.id">Reprovar</button>
+          </div>
+        </article>
+      } @empty {
+        <p class="state-message dark">Nenhum documento pendente encontrado no backend.</p>
+      }
+    </div>
+
+    <button class="load-more-button" type="button" (click)="ngOnInit()">Atualizar documentos</button>
+  </main>
+
+  <footer class="document-footer">
+    <span>FilaCerta Admin</span>
+    <span>Suporte&nbsp;&nbsp;&nbsp;Privacidade</span>
+  </footer>
+</section>
