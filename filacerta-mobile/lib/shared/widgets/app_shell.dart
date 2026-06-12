@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../features/documentos/screens/documentos_screen.dart';
 import '../../features/inscricoes/screens/home_screen.dart';
+import '../../features/inscricoes/screens/inscricoes_screen.dart';
 import '../../features/notificacoes/screens/perfil_screen.dart';
 
 class AppShell extends StatelessWidget {
@@ -23,7 +24,7 @@ class AppShell extends StatelessWidget {
           }
           final Widget screen = switch (index) {
             0 => const HomeScreen(),
-            1 => const HomeScreen(),
+            1 => const InscricoesScreen(),
             2 => const DocumentosScreen(),
             _ => const PerfilScreen(),
           };
